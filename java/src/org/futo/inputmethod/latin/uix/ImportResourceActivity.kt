@@ -506,6 +506,7 @@ fun determineFileKind(inputStream: InputStream): FileKindAndInfo {
     val voiceInputMagic = ModelFormat.WHISPER_GGML_MAGIC
     val whistleMagic = ModelFormat.WHISTLE_CACT_MAGIC
     val ggufMagic = ModelFormat.GGUF_MAGIC
+    val zipMagic = ModelFormat.ZIP_MAGIC
     val dictionaryMagic = 0x9bc13afe.toUInt()
     val mozcMagic = 0xef4d4f5a.toUInt()
 
@@ -544,6 +545,16 @@ fun determineFileKind(inputStream: InputStream): FileKindAndInfo {
 
         (magic == 0x1f8b0808.toUInt()) || (magic == 0x1f8b0800.toUInt()) || (magic == 0x64696374.toUInt()) ->
             FileKindAndInfo(FileKind.Invalid, null, null, invalidKindHint = InvalidFileHint.ImportedWordListInsteadOfDict)
+
+        magic == zipMagic -> {
+            // Other zips (themes) are detected after this returns Invalid
+            val name = ModelFormat.sherpaModelName(array, inputStream)
+            if(name != null) {
+                FileKindAndInfo(FileKind.VoiceInput, name.ifEmpty { "sherpa-onnx" }, null)
+            } else {
+                FileKindAndInfo(FileKind.Invalid, null, null)
+            }
+        }
 
         isBarkFile(array, inputStream) -> FileKindAndInfo(FileKind.VoiceInput, "Bark", null)
 

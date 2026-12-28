@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import org.futo.voiceinput.shared.bark.BarkModel
 import org.futo.voiceinput.shared.ggml.WhisperGGML
+import org.futo.voiceinput.shared.sherpa.SherpaModel
 import org.futo.voiceinput.shared.transcribe.TranscribeModel
 import org.futo.voiceinput.shared.whistle.WhistleModel
 import java.io.File
@@ -90,11 +91,15 @@ private fun tryOpenDownloadedModel(file: File): MappedByteBuffer {
     ).load()
 }
 
-/** GGUF models go to transcribe.cpp, which maps the file itself; the rest are read through a mapped buffer */
+/**
+ * GGUF models go to transcribe.cpp, which maps the file itself, and zipped sherpa-onnx models to
+ * sherpa-onnx. The rest are read through a mapped buffer
+ */
 @Throws(IOException::class)
 private fun loadVoiceInputModel(context: Context, file: File): VoiceInputModel {
     return when(ModelFormat.magicOf(file)) {
         ModelFormat.GGUF_MAGIC -> TranscribeModel(file.absolutePath)
+        ModelFormat.ZIP_MAGIC -> SherpaModel(context, file)
         else -> loadVoiceInputModel(context, tryOpenDownloadedModel(file))
     }
 }
