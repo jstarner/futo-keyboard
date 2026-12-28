@@ -1,11 +1,15 @@
 package org.futo.voiceinput.shared.types
 
+import org.futo.voiceinput.shared.sherpa.SherpaModelFiles
+import java.io.ByteArrayInputStream
 import java.io.DataInputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.io.SequenceInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.zip.ZipInputStream
 
 /** Identifies voice input model files. Magics are the first 4 bytes, read big-endian */
 object ModelFormat {
@@ -140,6 +144,31 @@ object ModelFormat {
     fun magicOf(buffer: ByteBuffer): UInt? {
         if(buffer.capacity() < 4) return null
         return buffer.duplicate().order(ByteOrder.BIG_ENDIAN).getInt(0).toUInt()
+    }
+
+    /** Zip file ("PK\u0003\u0004"), used for sherpa-onnx models */
+    val ZIP_MAGIC = 0x504b0304.toUInt()
+
+    /**
+     * Name of the sherpa-onnx model in a zip (its folder, or "" if the files are at the top),
+     * or null if the zip isn't one. [start] holds the bytes already read from [stream].
+     */
+    fun sherpaModelName(start: ByteArray, stream: InputStream): String? {
+        val names = mutableListOf<String>()
+        try {
+            ZipInputStream(SequenceInputStream(ByteArrayInputStream(start), stream)).use { zip ->
+                while(true) {
+                    val entry = zip.nextEntry ?: break
+                    if(!entry.isDirectory) names.add(entry.name)
+                }
+            }
+        } catch(_: IOException) {
+            return null
+        } catch(_: IllegalArgumentException) {
+            return null  // Malformed entry names
+        }
+        if(!SherpaModelFiles.isModel(names)) return null
+        return names.map { it.substringBeforeLast('/', "") }.distinct().singleOrNull() ?: ""
     }
 
     fun magicOf(file: File): UInt? {

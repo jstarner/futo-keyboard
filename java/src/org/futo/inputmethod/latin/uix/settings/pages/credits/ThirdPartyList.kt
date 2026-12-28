@@ -35,6 +35,27 @@ val ThirdPartyList: List<ThirdPartyItem> = listOf(
         License.MIT
     ),
     TP(
+        "sherpa-onnx",
+        "Runtime for ONNX speech models",
+        "https://github.com/k2-fsa/sherpa-onnx",
+        "Copyright (c) Xiaomi Corporation",
+        License.Apache2
+    ),
+    TP(
+        "ONNX Runtime",
+        "Neural network runtime, built into sherpa-onnx",
+        "https://github.com/microsoft/onnxruntime",
+        "Copyright (c) Microsoft Corporation",
+        License.MIT
+    ),
+    TP(
+        "Peel Listen",
+        "Writing spoken numbers as digits, ported from Peel Listen",
+        "https://huggingface.co/BananaPeelLabs/peel-listen-1",
+        "Copyright (c) BananaPeelLabs",
+        License.Apache2
+    ),
+    TP(
         "transcribe.cpp",
         "Runtime for GGUF speech models",
         "https://github.com/handy-computer/transcribe.cpp",
