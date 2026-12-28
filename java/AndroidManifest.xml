@@ -123,6 +123,7 @@
                 <data android:mimeType="application/dict"/>
                 <data android:mimeType="application/bin"/>
                 <data android:mimeType="application/gguf"/>
+                <data android:mimeType="application/zip"/>
             </intent-filter>
 
         </activity>
